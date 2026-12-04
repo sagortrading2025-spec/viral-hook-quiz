@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ভাইরাল হুক চ্যালেঞ্জ | কন্টেন্ট ক্রিয়েশন কুইজ</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .app-card {
+      width: 100%;
+      max-width: 460px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .badge {
+      display: inline-block;
+      background: #facc15;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 22px; margin: 0 0 8px; }
+    p.sub { color: #cbd5e1; font-size: 14px; margin: 0 0 18px; line-height: 1.5; }
+    .progress {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .question { font-size: 18px; font-weight: 600; margin-bottom: 16px; line-height: 1.45; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #38bdf8; }
+    .opt-btn.correct { background: #064e3b; border-color: #10b981; color: #ecfdf5; }
+    .opt-btn.wrong { background: #7f1d1d; border-color: #ef4444; color: #fef2f2; }
+    .explanation {
+      margin-top: 14px;
+      padding: 12px;
+      background: #0f172a;
+      border-left: 4px solid #facc15;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #e2e8f0;
+      display: none;
+      line-height: 1.5;
+    }
+    .main-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    .score-box {
+      text-align: center;
+      padding: 18px;
+      background: #0f172a;
+      border-radius: 14px;
+      margin: 14px 0;
+    }
+    .score-num { font-size: 36px; font-weight: 800; color: #facc15; }
+  </style>
+</head>
+<body>
+  <div class="app-card">
+    <div id="start-screen">
+      <span class="badge">১ মিনিটের ট্রেনিং কুইজ</span>
+      <h1>ভাইরাল হুক চ্যালেঞ্জ</h1>
+      <p class="sub">শর্ট ভিডিও, রিলস ও কন্টেন্ট ক্রিয়েশনের ৫টি বাস্তব প্রশ্নে নিজেকে যাচাই করুন।</p>
+      <button class="main-btn" onclick="startQuiz()">কুইজ শুরু করুন</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="progress">
+        <span id="q-count">প্রশ্ন ১/৫</span>
+        <span id="live-score">স্কোর: ০</span>
+      </div>
+      <div class="question" id="question-text"></div>
+      <div class="options" id="options-box"></div>
+      <div class="explanation" id="explanation-box"></div>
+      <button class="main-btn hidden" id="next-btn" onclick="nextQuestion()">পরবর্তী প্রশ্ন</button>
+    </div>
+
+    <div id="result-screen" class="hidden">
+      <span class="badge">ফলাফল</span>
+      <h1 id="result-title">দারুণ খেলেছেন!</h1>
+      <div class="score-box">
+        <div class="score-num" id="final-score">০ / ৫</div>
+        <p class="sub" id="result-msg" style="margin:8px 0 0;"></p>
+      </div>
+      <button class="main-btn" onclick="copyResult()">ফলাফল কপি করে শেয়ার করুন</button>
+      <button class="main-btn" style="background:#334155;color:#f8fafc;margin-top:10px;" onclick="startQuiz()">আবার খেলুন</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        q: "১. শর্ট ভিডিওর প্রথম ৩ সেকেন্ডে দর্শককে আটকে রাখার সবচেয়ে কার্যকর উপায় কী?",
+        options: [
+          "লম্বা সালাম ও নিজের পরিচয় দেওয়া",
+          "সরাসরি কৌতূহল বা চমক জাগানো কথা/দৃশ্য দিয়ে শুরু করা",
+          "ভিডিওর একদম শেষে আসল বিষয় রাখা",
+          "অতিরিক্ত ব্যাকগ্রাউন্ড মিউজিক দেওয়া"
+        ],
+        answer: 1,
+        exp: "প্রথম ৩ সেকেন্ডে দর্শক ঠিক করে ভিডিও দেখবে কি না। শুরুতেই সরাসরি আকর্ষণ বা কৌতূহল তৈরি করলে স্ক্রল থেমে যায়।"
+      },
+      {
+        q: "২. থাম্বনেইল বা কভার ফটোতে কয়টি শব্দ ব্যবহার করলে সবচেয়ে ভালো ক্লিক পাওয়া যায়?",
+        options: [
+          "১৫–২০টি শব্দের পুরো প্যারাগ্রাফ",
+          "কোনো লেখাই না রাখা",
+          "৩–৫টি বড়, স্পষ্ট ও কৌতূহল জাগানো শব্দ",
+          "অনেক ছোট ছোট ফন্টে বিস্তারিত লেখা"
+        ],
+        answer: 2,
+        exp: "মোবাইলের ছোট স্ক্রিনে ৩–৫টি বড় ও স্পষ্ট শব্দ এক নজরে পড়া যায় এবং কৌতূহল তৈরি করে।"
+      },
+      {
+        q: "৩. দর্শককে ভিডিওর শেষ পর্যন্ত ধরে রাখার (Retention) ভালো কৌশল কোনটি?",
+        options: [
+          "একই দৃশ্য টানা ২০ সেকেন্ড দেখানো",
+          "প্রতি কয়েক সেকেন্ড পরপর নতুন তথ্য, ভিজ্যুয়াল বা প্রশ্ন যোগ করা",
+          "ভিডিওর মাঝখানে বিরতি নেওয়া",
+          "শুধু টাইটেল বড় করে লেখা"
+        ],
+        answer: 1,
+        exp: "প্রতি কয়েক সেকেন্ডে ভিজ্যুয়াল বা তথ্যের পরিবর্তন থাকলে দর্শকের মনোযোগ ধরে রাখা সহজ হয়।"
+      },
+      {
+        q: "৪. কমেন্ট সেকশনে এনগেজমেন্ট বাড়ানোর সবচেয়ে সহজ উপায় কী?",
+        options: [
+          "কমেন্ট বন্ধ করে রাখা",
+          "ভিডিওর শেষে দর্শকের মতামত চেয়ে একটি নির্দিষ্ট প্রশ্ন করা",
+          "শুধু 'লাইক দিন' বলা",
+          "কোনো ক্যাপশন না দেওয়া"
+        ],
+        answer: 1,
+        exp: "সহজ বা বিতর্কিত কোনো প্রশ্ন করলে দর্শক নিজের মতামত জানাতে কমেন্ট করে।"
+      },
+      {
+        q: "৫. কন্টেন্ট কপি না করে ট্রেন্ডিং আইডিয়া কাজে লাগানোর সঠিক উপায় কোনটি?",
+        options: [
+          "অন্যের ভিডিও হুবহু ডাউনলোড করে আপলোড করা",
+          "ট্রেন্ডিং টপিক নিয়ে নিজের স্টাইল, ভয়েস বা ভিন্ন দৃষ্টিভঙ্গি যোগ করা",
+          "অন্যের ওয়াটারমার্ক ঢেকে দেওয়া",
+          "শুধু মিউজিক বদলে দেওয়া"
+        ],
+        answer: 1,
+        exp: "নিজের মৌলিক উপস্থাপনা ও ভয়েস যোগ করলে কপিরাইট ঝুঁকি কমে এবং নিজস্ব দর্শক তৈরি হয়।"
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+
+    function startQuiz() {
+      current = 0;
+      score = 0;
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const item = quizData[current];
+      document.getElementById("q-count").innerText = `প্রশ্ন ${current + 1}/${quizData.length}`;
+      document.getElementById("live-score").innerText = `স্কোর: ${score}`;
+      document.getElementById("question-text").innerText = item.q;
+      const expBox = document.getElementById("explanation-box");
+      expBox.style.display = "none";
+      expBox.innerText = "";
+      document.getElementById("next-btn").classList.add("hidden");
+
+      const optionsBox = document.getElementById("options-box");
+      optionsBox.innerHTML = "";
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerText = opt;
+        btn.onclick = () => selectAnswer(idx, btn);
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(idx, selectedBtn) {
+      const item = quizData[current];
+      const buttons = document.querySelectorAll(".opt-btn");
+      buttons.forEach(b => b.disabled = true);
+
+      if (idx === item.answer) {
+        selectedBtn.classList.add("correct");
+        score++;
+        document.getElementById("live-score").innerText = `স্কোর: ${score}`;
+      } else {
+        selectedBtn.classList.add("wrong");
+        buttons[item.answer].classList.add("correct");
+      }
+
+      const expBox = document.getElementById("explanation-box");
+      expBox.innerText = "ব্যাখ্যা: " + item.exp;
+      expBox.style.display = "block";
+      document.getElementById("next-btn").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      current++;
+      if (current < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+      document.getElementById("final-score").innerText = `${score} / ${quizData.length}`;
+
+      let title = "";
+      let msg = "";
+      if (score <= 2) {
+        title = "ভালো শুরু!";
+        msg = "আরেকবার প্র্যাকটিস করলে আপনার ভিডিও হুক আরও শক্তিশালী হবে।";
+      } else if (score <= 4) {
+        title = "দারুণ স্কিল!";
+        msg = "আপনি কন্টেন্ট ও হুক সম্পর্কে বেশ ভালো ধারণা রাখেন।";
+      } else {
+        title = "ভাইরাল হুক মাস্টার!";
+        msg = "অসাধারণ! সব প্রশ্নের সঠিক উত্তর দিয়েছেন—বন্ধুদেরও চ্যালেঞ্জ করুন!";
+      }
+      document.getElementById("result-title").innerText = title;
+      document.getElementById("result-msg").innerText = msg;
+    }
+
+    function copyResult() {
+      const text = `আমি 'ভাইরাল হুক চ্যালেঞ্জ' কুইজে ${quizData.length}-এর মধ্যে ${score} পেয়েছি! আপনি কত পান দেখুন!`;
+      navigator.clipboard.writeText(text);
+      alert("ফলাফল কপি হয়েছে! এখন ফেসবুক বা মেসেঞ্জারে পেস্ট করে শেয়ার করুন।");
+    }
+  </script>
+</body>
+</html>
